@@ -2,8 +2,9 @@
 import { judge } from './core/judge.ts';
 import type { CheckOptions, Report, Target } from './core/types.ts';
 import { askHttp } from './probe/http.ts';
+import { askStdio } from './probe/stdio.ts';
 
-type UrlTarget = Extract<Target, { url: string }>;
+type CommandTarget = Extract<Target, { command: string }>;
 
 /** Headers that are ours, or that belong to the connection. */
 const OWN_HEADERS = [
@@ -81,8 +82,8 @@ function byHost(targets: readonly Target[]): Map<string, number[]> {
 }
 
 async function ask(target: Target, options: CheckOptions): Promise<Report> {
-  if (!('url' in target)) throw new Error('Not written yet.');
-  const answers = await askHttp(target, options);
+  const answers =
+    'url' in target ? await askHttp(target, options) : await askStdio(target, options);
   const { name } = target;
   return judge({ target: shown(target), ...(name !== undefined && { name }) }, answers);
 }
@@ -95,7 +96,10 @@ function refuseOptions({ timeoutMs = 10_000 }: CheckOptions): void {
 
 /** Throws a TypeError for a target that cannot be asked. It repeats no value of a header. */
 function refuse(target: Target): void {
-  if (!('url' in target)) return;
+  if (!('url' in target)) {
+    refuseCommand(target);
+    return;
+  }
   if (!URL.canParse(target.url)) throw new TypeError('The address is not an http or https URL.');
   const { protocol, username, password } = new URL(target.url);
   if (protocol !== 'http:' && protocol !== 'https:') {
@@ -105,6 +109,14 @@ function refuse(target: Target): void {
     throw new TypeError('A user name in the address is refused: give a header instead.');
   }
   for (const [name, value] of Object.entries(target.headers ?? {})) refuseHeader(name, value);
+}
+
+/** A command that could not be started as it is written. It repeats no argument or value. */
+function refuseCommand({ command, args = [], env = {} }: CommandTarget): void {
+  const words = [command, ...args, ...Object.entries(env).flat()];
+  if (command === '' || words.some((word) => word.includes('\0'))) {
+    throw new TypeError('The command is empty, or holds a zero byte.');
+  }
 }
 
 function refuseHeader(name: string, value: string): void {
@@ -120,8 +132,15 @@ function refuseHeader(name: string, value: string): void {
   }
 }
 
-/** The address without user name, password and the values of its query. */
-function shown({ url }: UrlTarget): string {
+/** The address without the values of its query, or the command without its arguments. */
+function shown(target: Target): string {
+  if ('url' in target) return shownAddress(target.url);
+  const { command, args = [] } = target;
+  if (args.length === 0) return command;
+  return `${command} (${args.length} argument${args.length === 1 ? '' : 's'})`;
+}
+
+function shownAddress(url: string): string {
   const { origin, pathname, search } = new URL(url);
   if (search === '') return `${origin}${pathname}`;
   const query = search
