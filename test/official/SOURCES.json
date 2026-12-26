@@ -1,0 +1,103 @@
+{
+  "repository": "https://github.com/modelcontextprotocol/modelcontextprotocol",
+  "commit": "aa5ff743903c20d5e6af50f16eeb0418705ea063",
+  "read": "2026-12-27",
+  "files": {
+    "LICENSE": {
+      "path": "LICENSE",
+      "sha256": "0382b0057770ca05e9c350a50aa3b1c1fea84da0bc81d723bf00b9aa841be58a"
+    },
+    "schema-2024-11-05.json": {
+      "path": "schema/2024-11-05/schema.json",
+      "sha256": "61cea2392d4f284092d09bc84b9ac488c0d5618ac2b38a56942fc5b99fd960ce"
+    },
+    "schema-2025-03-26.json": {
+      "path": "schema/2025-03-26/schema.json",
+      "sha256": "e720669548c8100a4282c49e580efd6ddf7f28899ea786fc8db251dbdb356131"
+    },
+    "schema-2025-06-18.json": {
+      "path": "schema/2025-06-18/schema.json",
+      "sha256": "af845e7e5b9d27107d1690f0936022546177a1403e63ffb11470135b296a2e01"
+    },
+    "schema-2025-11-25.json": {
+      "path": "schema/2025-11-25/schema.json",
+      "sha256": "268a5f82ba70fd7e4b6dc4aa1e64f116f74b4d0edcb69dc046829c79dd4e97e7"
+    },
+    "schema-2026-07-28.json": {
+      "path": "schema/2026-07-28/schema.json",
+      "sha256": "5f1f428cc8902fd3c3ecacf35dba3c1befe968a37767cc5e25d035764981f039"
+    },
+    "DiscoverRequest.server-discover-request.json": {
+      "path": "schema/2026-07-28/examples/DiscoverRequest/server-discover-request.json",
+      "sha256": "9a3b843d325275c4840ce7556204133547d56d8906c42aa243956beec3b48640"
+    },
+    "DiscoverResult.server-capabilities-discovery.json": {
+      "path": "schema/2026-07-28/examples/DiscoverResult/server-capabilities-discovery.json",
+      "sha256": "7bd3996bd60104b6746d0d5d3def136595245b3a41de41a89a8bf2ab81a3c387"
+    },
+    "DiscoverResultResponse.discover-result-response.json": {
+      "path": "schema/2026-07-28/examples/DiscoverResultResponse/discover-result-response.json",
+      "sha256": "12163d1e646dd13a2de3f3b65f80b8b19aef6dc9e88d4e50ca0d9a0fb660a956"
+    },
+    "UnsupportedProtocolVersionError.unsupported-version.json": {
+      "path": "schema/2026-07-28/examples/UnsupportedProtocolVersionError/unsupported-version.json",
+      "sha256": "6f6ff9030449c6a588ebcbc35fdac3fff0c9bb7c0677f1b11010369b820cbcc4"
+    },
+    "ListToolsRequest.list-tools-request.json": {
+      "path": "schema/2026-07-28/examples/ListToolsRequest/list-tools-request.json",
+      "sha256": "d22da12df78cc674498e3effe7b498900db1512665771206c9733f8e5d426e87"
+    },
+    "ListToolsResult.tools-list-with-cursor-and-ttl.json": {
+      "path": "schema/2026-07-28/examples/ListToolsResult/tools-list-with-cursor-and-ttl.json",
+      "sha256": "dd18d28dbf8058294d11362e88414db06516a425cc7a1b6b24473221ed03e7f6"
+    },
+    "ListToolsResultResponse.list-tools-result-response.json": {
+      "path": "schema/2026-07-28/examples/ListToolsResultResponse/list-tools-result-response.json",
+      "sha256": "0c297989cb18c4020955e71cec759514dbbe05b3580146279eb76c18416a04c2"
+    },
+    "ServerCapabilities.completions-minimum-baseline-support.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/completions-minimum-baseline-support.json",
+      "sha256": "af9013c6d02d46355a813089a64f9514d8b42e132f31bcfe07d11414cf7198fa"
+    },
+    "ServerCapabilities.extensions-tasks.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/extensions-tasks.json",
+      "sha256": "b07671f82459c5cc248a3bc6b05873a24d8b9400f130181d04c2178942e14215"
+    },
+    "ServerCapabilities.logging-minimum-baseline-support.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/logging-minimum-baseline-support.json",
+      "sha256": "1cc9697ae399421b328b5cf5b4f5c64a4615cfd9b8df7821545c445926ce076b"
+    },
+    "ServerCapabilities.prompts-list-changed-notifications.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/prompts-list-changed-notifications.json",
+      "sha256": "2b49a0827ca3f94538d0a0fdc241deb37a5642b271b32c701a2aab3b8724f2ce"
+    },
+    "ServerCapabilities.prompts-minimum-baseline-support.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/prompts-minimum-baseline-support.json",
+      "sha256": "cbc0346ac75d69ddd1d7d2b5ef82e3da18e52051b8c7aafd4ed80df3518049ba"
+    },
+    "ServerCapabilities.resources-all-notifications.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/resources-all-notifications.json",
+      "sha256": "32ef52a0e23f74470da0f60029de089de6f18bdbdbeccb206f1c59e513cf72e1"
+    },
+    "ServerCapabilities.resources-list-changed-notifications-only.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/resources-list-changed-notifications-only.json",
+      "sha256": "ba5354c0f777ec50ed40f040bfd01456741551c3396734e8dd8c375f55b28ee9"
+    },
+    "ServerCapabilities.resources-minimum-baseline-support.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/resources-minimum-baseline-support.json",
+      "sha256": "4a89d2cb5e448d67b78adc449ebc814366881577f076a6396a9b62866f2a3cbc"
+    },
+    "ServerCapabilities.resources-subscription-to-individual-resource-updates-only.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/resources-subscription-to-individual-resource-updates-only.json",
+      "sha256": "f8c333df54029b9fbe92c462e7dd72bb897ccecfc976c1fd7d88ddaca845e7b8"
+    },
+    "ServerCapabilities.tools-list-changed-notifications.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/tools-list-changed-notifications.json",
+      "sha256": "0b66b598482b8f2e7917aaad73a29865386655740ba7c3d412415ae4218fbe28"
+    },
+    "ServerCapabilities.tools-minimum-baseline-support.json": {
+      "path": "schema/2026-07-28/examples/ServerCapabilities/tools-minimum-baseline-support.json",
+      "sha256": "61468467448a94c5c6ced36d05894d7ba2e2f7501ca84270a30da1cd18a3c713"
+    }
+  }
+}
