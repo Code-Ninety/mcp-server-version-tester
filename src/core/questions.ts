@@ -42,13 +42,13 @@ export function nextQuestions(answers: Answers): Question[] {
 }
 
 function newQuestions({ discover, transport }: Answers): Question[] {
-  const result = resultOf(discover);
-  const supported = result?.['supportedVersions'];
+  const result = resultOf(discover) ?? {};
+  const supported = result['supportedVersions'];
   if (!Array.isArray(supported) || !supported.includes(CURRENT)) return [];
   const questions: Question[] = [{ kind: 'unknownVersion' }];
   if (transport === 'http') questions.push({ kind: 'wrongHeader' });
   questions.push({ kind: 'unknownMethod' });
-  const capabilities = result?.['capabilities'];
+  const capabilities = result['capabilities'];
   if (isFields(capabilities) && isFields(capabilities['tools'])) {
     questions.push({ kind: 'toolsList' });
   }
