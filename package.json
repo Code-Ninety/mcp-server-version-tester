@@ -1,0 +1,73 @@
+{
+  "name": "mcp-server-version-tester",
+  "version": "0.1.0",
+  "description": "Tells which versions of the Model Context Protocol your MCP server speaks, what breaks with new clients and what to change.",
+  "license": "MIT",
+  "author": "Code Ninety <engineering@codeninety.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Code-Ninety/mcp-server-version-tester.git"
+  },
+  "bugs": "https://github.com/Code-Ninety/mcp-server-version-tester/issues",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "mcp-server-version-tester": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "format": "biome check --write .",
+    "lint": "biome check --error-on-warnings .",
+    "types": "tsc -p tsconfig.json && tsc -p tsconfig.core.json",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "mutation": "stryker run",
+    "size": "node scripts/size.ts",
+    "smoke": "node scripts/smoke.ts",
+    "check": "npm run lint && npm run types && npm run coverage && npm run build && npm run size && npm run smoke",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.21.0",
+    "fast-check": "5.0.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "minimatch": "11.0.27",
+    "qs": "6.17.2"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "mcp-server-tester",
+    "mcp-tester",
+    "protocol-version",
+    "2026-07-28",
+    "compatibility"
+  ]
+}

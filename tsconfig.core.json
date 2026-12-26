@@ -1,0 +1,6 @@
+{
+  // The core alone. No Node types here, so the core cannot lean on Node.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "include": ["src/core"]
+}
