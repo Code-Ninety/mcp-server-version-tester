@@ -26,7 +26,7 @@ function picker(id: string) {
       try {
         value = JSON.parse(text);
       } catch {
-        return ours;
+        // Not JSON: there is nothing to keep.
       }
       for (const one of Array.isArray(value) ? value : [value]) keep(one);
       return ours;
@@ -61,7 +61,7 @@ export function eventReader(id: string): MessageReader {
   const picked = picker(id);
   let line: string[] = [];
   let data: string[] = [];
-  let afterReturn = false;
+  let afterReturn: boolean | undefined;
 
   function readLine(text: string): Fields | undefined {
     if (text === '') {
@@ -70,7 +70,7 @@ export function eventReader(id: string): MessageReader {
       data = [];
       return picked.take(event);
     }
-    if (text.startsWith('data:')) data.push(text.slice(text[5] === ' ' ? 6 : 5));
+    if (text.startsWith('data:')) data.push(text.slice(5));
     return undefined;
   }
 
@@ -80,7 +80,7 @@ export function eventReader(id: string): MessageReader {
       const rest = afterReturn && text.startsWith('\n') ? text.slice(1) : text;
       afterReturn = rest.endsWith('\r');
       const parts = rest.split(LINE_END);
-      const open = parts.pop() ?? '';
+      const open = parts.pop() as string;
       let found: Fields | undefined;
       for (const part of parts) {
         line.push(part);
