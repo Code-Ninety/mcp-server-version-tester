@@ -78,7 +78,7 @@ function refuseOptions({ timeoutMs = 10_000 }: CheckOptions): void {
 }
 
 /** The address without the values of its query, or the command without its arguments. */
-function shown(target: Target): string {
+export function shown(target: Target): string {
   if ('url' in target) return shownAddress(target.url);
   const { command, args = [] } = target;
   if (args.length === 0) return command;
