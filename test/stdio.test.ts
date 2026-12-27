@@ -113,7 +113,12 @@ test('a process that may not be ended does not hold us up', async () => {
   } finally {
     refused.mockRestore();
     for (const line of readFileSync(log, 'utf8').split('\n')) {
-      if (line.startsWith('start ')) kill(Number(line.slice(6)), 'SIGKILL');
+      if (!line.startsWith('start ')) continue;
+      try {
+        kill(Number(line.slice(6)), 'SIGKILL');
+      } catch {
+        // It has ended by itself, as on Windows.
+      }
     }
   }
 }, 40_000);

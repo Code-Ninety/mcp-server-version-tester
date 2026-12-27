@@ -96,7 +96,7 @@ npm run official
 Machines check every change, and [anyone can read the runs](https://github.com/Code-Ninety/mcp-server-version-tester/actions):
 
 - More than 600 tests, on Linux, macOS and Windows with Node.js 22, 24 and 26. They cover 99% of the lines.
-- Small faults, put into the core one at a time: the tests have to notice every one.
+- Small faults, put into the core one at a time: the tests have to notice at least 99 of 100.
 - CodeQL, a search for secrets in the whole history, and an audit of the tools for known holes.
 
 ## How it works
