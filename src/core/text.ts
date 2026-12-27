@@ -17,4 +17,4 @@ export const isFrom = (value: string, version: string) => DATE.test(value) && va
 
 /** The target of a redirect without user name and query values. */
 export const address = (location: string) =>
-  clean(location.split(QUERY, 1).join('').replace(USER, '//'), 200);
+  clean((location.split(QUERY, 1)[0] as string).replace(USER, '//'), 200);
