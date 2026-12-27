@@ -8,13 +8,13 @@
     "url": "https://github.com/Code-Ninety/mcp-server-version-tester",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "1.0.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "mcp-server-version-tester",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "packageArguments": [
         {
           "type": "positional",
