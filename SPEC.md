@@ -68,7 +68,7 @@ node scripts/registry.ts list https://registry.modelcontextprotocol.io servers.t
 node scripts/registry.ts check servers.txt results.jsonl   # quick; goes on where it stopped (name and target)
 node scripts/registry.ts count results.jsonl
 ```
-Active servers, each address once, none with `{variables}`. Not part of the package. It contacts servers of other people: the owner decides when.
+Active servers, each address once, none with `{variables}`. Not part of the package. It contacts servers of other people, so it is only ever started by hand.
 
 ## What it does not do
 No login flow, no ports that `fetch` refuses (such as 6000; the report says `bad port`), no `.cmd` file on Windows without `cmd /c` before it (such as `npx`), no test of tools, resources or prompts, no security test, no deep schema check, no WebSocket, no change to your code. "Works" means: can connect and list tools.
