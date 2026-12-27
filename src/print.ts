@@ -8,21 +8,23 @@ const TRANSPORTS = {
   'http+sse': 'the HTTP+SSE transport of 2024-11-05',
   stdio: 'standard input and output',
 };
-const STATES = {
-  checked: 'Checked.',
-  locked: 'Not checked (locked): it asks for a login. Give it with --header "Name: value".',
-  unreachable: 'Not checked (unreachable): no answer, or 404, 410 or 5xx.',
-  unreadable: 'Not checked (unreadable): it answered, but not with MCP.',
+const HINTS = {
+  checked: '',
+  locked: ' It asks for a login: give it with --header "Name: value".',
+  unreachable: '',
+  unreadable: ' It answered, but not with MCP.',
 };
+/** The widest column of the table. A longer cell stands out, but does not widen every line. */
+const WIDEST = 80;
 
 const printable = (line: string) => clean(line, Number.MAX_SAFE_INTEGER);
 const joined = (lines: string[]) => `${lines.map(printable).join('\n')}\n`;
 
 /** One report as text for a terminal. */
 export function printReport(report: Report): string {
-  const { target, name, transport, state, versions, server, clients, findings } = report;
+  const { target, name, transport, state, reason, versions, server, clients, findings } = report;
   const lines = [name === undefined ? target : `${name}: ${target}`];
-  if (state !== 'checked') lines.push(STATES[state]);
+  if (state !== 'checked') lines.push(`Not checked (${state}): ${reason}.${HINTS[state]}`);
   else {
     if (server) lines.push(`Calls itself ${server.name} ${server.version}`);
     lines.push(`Speaks ${versions.join(', ') || 'no version that it names'}`);
@@ -50,7 +52,9 @@ export function printTable(reports: readonly Report[], skipped: List['skipped'] 
     ...reports.map((report) => row(report)),
   ].map((cells) => cells.map(printable));
   const widths = [0, 1, 2].map((column) =>
-    rows.reduce((width, cells) => Math.max(width, (cells[column] as string).length), 0),
+    rows
+      .map((cells) => (cells[column] as string).length)
+      .reduce((widest, width) => Math.max(widest, Math.min(width, WIDEST)), 0),
   );
   const lines = rows.map((cells) =>
     cells.map((cell, column) => cell.padEnd(widths[column] ?? 0)).join('  '),

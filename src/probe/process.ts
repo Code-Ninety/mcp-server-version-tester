@@ -15,6 +15,8 @@ import type { Answer, Fields, Question } from '../core/types.ts';
 const MAX_OUTPUT = 1_000_000;
 /** How long a process gets after its input was closed, and again after the polite signal. */
 const GRACE_MS = 1000;
+/** The most broken messages that are read from one process: each one costs time. */
+const MAX_BROKEN = 1000;
 const WINDOWS = process.platform === 'win32';
 
 export interface Command {
@@ -37,9 +39,11 @@ export interface Server {
   stop(): Promise<Manners>;
 }
 
+type Outcome = Pick<Answer, 'message' | 'failure' | 'detail'>;
+
 interface Open {
   id: string;
-  settle(outcome: Pick<Answer, 'message' | 'failure'>): void;
+  settle(outcome: Outcome): void;
 }
 
 interface Talk {
@@ -47,25 +51,39 @@ interface Talk {
   /** Every id that was sent: a late answer to an earlier question is left alone. */
   sent: Set<string>;
   /** Why no further question can be answered. */
-  broken: 'closed' | 'too-large' | undefined;
+  over: Outcome | undefined;
   noise: boolean;
+  /** How many lines began like a message and were none. */
+  broken: number;
+}
+
+/** What runs now. Ends with this process, however that ends. */
+const running = new Set<ChildProcess>();
+function endAll(): void {
+  for (const child of running) signal(child, 'SIGKILL');
 }
 
 /** Starts a server. A command that cannot be started answers every question with `closed`. */
 export function start(target: Command, timeoutMs: number): Server {
-  const talk: Talk = { open: undefined, sent: new Set(), broken: undefined, noise: false };
+  const talk: Talk = { open: undefined, sent: new Set(), over: undefined, noise: false, broken: 0 };
   const child = launch(target);
   if (!child) return dead();
+  if (running.size === 0) process.once('exit', endAll);
+  running.add(child);
   const exited = new Promise<void>((done) => {
     child.once('exit', () => done());
     child.once('error', () => done());
   });
-  const fail = (failure: 'closed' | 'too-large') => {
-    talk.broken ??= failure;
-    talk.open?.settle({ failure: talk.broken });
+  const fail = (outcome: Outcome) => {
+    talk.over ??= outcome;
+    talk.open?.settle(talk.over);
   };
-  child.once('close', () => fail('closed'));
-  child.on('error', () => fail('closed'));
+  child.once('close', (code, name) => {
+    fail({ failure: 'closed', detail: name ?? `exit code ${code}` });
+  });
+  child.on('error', ({ code }: NodeJS.ErrnoException) => {
+    fail({ failure: 'closed', ...(code !== undefined && { detail: code }) });
+  });
   // A server that no longer reads is noticed by the time limit.
   child.stdin?.on('error', () => undefined);
   listen(child, talk, fail);
@@ -74,6 +92,8 @@ export function start(target: Command, timeoutMs: number): Server {
     ask: (question) => ask(child, talk, question, timeoutMs),
     async stop() {
       const stubborn = await end(child, exited);
+      running.delete(child);
+      if (running.size === 0) process.off('exit', endAll);
       return { noise: talk.noise, stubborn };
     },
   };
@@ -101,15 +121,18 @@ function dead(): Server {
 }
 
 /** Cuts the output into lines and hands each one on, up to the limit. */
-function listen(child: ChildProcess, talk: Talk, fail: (failure: 'too-large') => void): void {
+function listen(child: ChildProcess, talk: Talk, fail: (outcome: Outcome) => void): void {
   const decoder = new StringDecoder('utf8');
   let size = 0;
   let line: string[] = [];
+  const stopReading = () => {
+    child.stdout?.destroy();
+    fail({ failure: 'too-large' });
+  };
   child.stdout?.on('data', (chunk: Buffer) => {
     size += chunk.length;
     if (size > MAX_OUTPUT) {
-      child.stdout?.destroy();
-      fail('too-large');
+      stopReading();
       return;
     }
     const [first = '', ...rest] = decoder.write(chunk).split('\n');
@@ -117,6 +140,10 @@ function listen(child: ChildProcess, talk: Talk, fail: (failure: 'too-large') =>
     for (const next of rest) {
       read(talk, line.join('').trim());
       line = [next];
+      if (talk.broken > MAX_BROKEN) {
+        stopReading();
+        return;
+      }
     }
   });
 }
@@ -124,17 +151,18 @@ function listen(child: ChildProcess, talk: Talk, fail: (failure: 'too-large') =>
 /** Takes one line: the answer to the open question, another message, or noise. */
 function read(talk: Talk, line: string): void {
   if (line === '') return;
-  const value = parsed(line);
+  const value = parsed(talk, line);
   if (talk.open && answers(value, talk, talk.open.id)) talk.open.settle({ message: value });
   else if (!isMessage(value)) talk.noise = true;
 }
 
-function parsed(line: string): unknown {
+function parsed(talk: Talk, line: string): unknown {
   // A message is an object. A failed parse is slow, and a server can write a million short lines.
   if (!line.startsWith('{')) return undefined;
   try {
     return JSON.parse(line);
   } catch {
+    talk.broken += 1;
     return undefined;
   }
 }
@@ -155,7 +183,7 @@ function ask(
 ): Promise<Answer> {
   const { message } = outgoing(question, randomUUID(), CLIENT);
   const { id } = message;
-  if (talk.broken) return Promise.resolve({ id, failure: talk.broken });
+  if (talk.over) return Promise.resolve({ id, ...talk.over });
   return new Promise((done) => {
     const settle: Open['settle'] = (outcome) => {
       clearTimeout(timer);
@@ -205,7 +233,8 @@ async function end(child: ChildProcess, exited: Promise<void>): Promise<boolean>
   }
   // Whatever is left of its group, and the pipe it may still hold.
   signal(child, 'SIGKILL');
-  await exited;
+  // A process of another user cannot be ended: it is left behind, not waited for.
+  if (!(await goneSoon(exited))) child.unref();
   child.stdout?.destroy();
   return !polite;
 }

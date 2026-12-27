@@ -25,6 +25,13 @@ describe('text for a terminal', () => {
   });
 });
 
+test('one long address does not widen every line of the table', () => {
+  const long = { ...bare, target: `https://a.example/${'x'.repeat(100_000)}` };
+  const text = printTable([long, ...Array.from({ length: 100 }, () => bare)]);
+  expect(text.length).toBeLessThan(120_000);
+  expect(text).toContain(long.target);
+});
+
 describe('what cannot be asked', () => {
   const url = 'http://127.0.0.1:9/';
   test.each([0, -1, 600_001, Number.NaN])('a time limit of %s', async (timeoutMs) => {

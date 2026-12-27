@@ -207,6 +207,47 @@ describe('who was asked and what is said of it', () => {
   });
 });
 
+describe('why nothing was checked', () => {
+  const reason = (initialize: Answers['initialize'], discover: Answer = bare(500)) =>
+    report({ transport: 'http', discover, initialize }).reason;
+  test.each<[Partial<Answer>, string]>([
+    [{ failure: 'timeout', status: 200 }, 'no answer within the time limit'],
+    [{ failure: 'too-large', status: 200 }, 'it sent more than is read'],
+    [{ failure: 'closed' }, 'no connection, or cut'],
+    [{ failure: 'closed', detail: 'ENOTFOUND' }, 'no connection, or cut: ENOTFOUND'],
+    [{ status: 404 }, 'HTTP status 404'],
+    [{}, 'no MCP message'],
+  ])('%j: %s', (answer, expected) => {
+    expect(reason({ [OLD]: { id: 'a', ...answer } })).toBe(expected);
+  });
+  test('without initialize, the answer to discover tells it', () => {
+    expect(reason({})).toBe('HTTP status 500');
+  });
+  test('a checked server has none', () => {
+    expect(report(modern())).not.toHaveProperty('reason');
+  });
+});
+
+describe('a result that clients do not read', () => {
+  test.each([
+    [199, true],
+    [200, false],
+    [202, true],
+    [299, false],
+    [300, true],
+  ])('HTTP status %i: %s', (status, expected) => {
+    const answers = modern({ discover: ok(discovered(), { status }) });
+    expect(ids(answers).includes('answer.status')).toBe(expected);
+  });
+  test('the status is named, and an error may have any', () => {
+    const answers = modern({ discover: ok(discovered(), { status: 500 }) });
+    expect(messageOf(answers, 'answer.status')).toContain('HTTP status 500,');
+    expect(ids(modern({ discover: no(-32022, {}, versions([NEW])) }))).not.toContain(
+      'answer.status',
+    );
+  });
+});
+
 describe('falling back', () => {
   const after = (discover: Answer) => fallbackSeen(legacy({ discover }));
   const fallback = (what: string, more: object = {}) => [{ id: 'fallback', what, ...more }];
@@ -222,6 +263,10 @@ describe('falling back', () => {
     [bare(400), []],
     [bare(199), []],
     [bare(200), fallback('an answer without JSON-RPC')],
+    [
+      ok({}, { contentType: 'text/plain' }),
+      fallback('an answer with a `Content-Type` that clients do not read'),
+    ],
     [ok({}), []],
     [bare(400, { failure: 'closed' }), fallback('a cut connection')],
     [{ id: 'a' }, []],

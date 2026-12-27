@@ -17,7 +17,8 @@ type Fields = Record<string, unknown>;
 export interface Reply {
   /** HTTP status; stdio has none. */
   status?: number;
-  type?: 'json' | 'sse' | 'html' | 'text' | 'none' | (string & {});
+  /** `none` sends no body, `bare` a body without a Content-Type. */
+  type?: 'json' | 'sse' | 'html' | 'text' | 'none' | 'bare' | (string & {});
   /** "$id" anywhere in it stands for the id of the request. A text is sent as it is. */
   body?: unknown;
   headers?: Record<string, string>;
