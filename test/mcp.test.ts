@@ -71,6 +71,7 @@ describe('revision 2026-07-28', () => {
 
   test.each([
     ['unknown version', ask('tools/list', {}, modern('1900-01-01')), -32022],
+    ['version that is no text', ask('tools/list', {}, modern(1)), -32602],
     ['no capabilities', ask('tools/list', {}, { ...modern(), [CAPABILITIES]: 1 }), -32602],
     ['no version', ask('tools/list', {}, {}), -32602],
     ['unknown method', ask('ping'), -32601],
@@ -138,6 +139,16 @@ describe('lines', () => {
     expect(answers).toMatchObject([
       { error: { message: 'The message is too long.' } },
       { error: { message: 'The message is not valid JSON.' } },
+      { id: 'a', result: {} },
+    ]);
+  });
+
+  test('goes on after a message that is nested deeply', async () => {
+    const deep = '['.repeat(200_000) + ']'.repeat(200_000);
+    const meta = `"_meta":{"io.modelcontextprotocol/protocolVersion":${deep}}`;
+    const line = `{"id":1,"method":"tools/list","params":{${meta}}}`;
+    expect(await talk([`${line}\n${ping('a')}\n`])).toMatchObject([
+      { id: 1, error: { code: -32602 } },
       { id: 'a', result: {} },
     ]);
   });

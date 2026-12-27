@@ -15,7 +15,7 @@ const NEITHER = 'It has neither a right url nor command.';
 const PLACEHOLDER = 'It holds \u0024{...}, which is not filled in.';
 const COMMAND = 'It starts a command. Add --run-commands to run it.';
 const BYTE_ORDER_MARK = /^\uFEFF/;
-const LINE = /^(\S+)(?:\s+(.+))?$/;
+const SPACE = /\s/;
 
 /** Reads a list. Throws an Error that says what is wrong with it. */
 export function parseList(text: string, options: { runCommands?: boolean } = {}): List {
@@ -37,8 +37,8 @@ function lines(content: string): List {
   for (const [at, raw] of content.split('\n').entries()) {
     const line = raw.trim();
     if (line === '' || line.startsWith('#')) continue;
-    const [, url = '', name] = LINE.exec(line) ?? [];
-    const target = { url, ...named(name) };
+    const [url = ''] = line.split(SPACE, 1);
+    const target = { url, ...named(line.slice(url.length).trim()) };
     if (reasonAgainst(target) !== undefined) {
       throw new Error(
         `Line ${at + 1} of the list is no http or https address without a user name.`,
@@ -76,8 +76,8 @@ function serversOf(content: string): Fields {
   return servers;
 }
 
-function named(name: string | undefined): { name?: string } {
-  const cleaned = clean(name ?? '');
+function named(name: string): { name?: string } {
+  const cleaned = clean(name);
   return cleaned === '' ? {} : { name: cleaned };
 }
 

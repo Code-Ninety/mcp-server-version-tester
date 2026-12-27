@@ -10,6 +10,7 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { checkServers, shown } from '../src/check.ts';
 import { isFields } from '../src/core/read.ts';
+import { clean } from '../src/core/text.ts';
 import { CURRENT, type Report } from '../src/core/types.ts';
 import { parseList } from '../src/list.ts';
 import { refuse } from '../src/target.ts';
@@ -44,7 +45,7 @@ function remotesOf(entry: unknown): { name: string; urls: string[] } {
   }
   const urls = server['remotes'].map((remote) => (isFields(remote) ? remote['url'] : undefined));
   return {
-    name: String(server['name'] ?? ''),
+    name: clean(String(server['name'] ?? '')),
     urls: urls.filter((url) => typeof url === 'string'),
   };
 }
