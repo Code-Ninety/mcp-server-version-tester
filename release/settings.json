@@ -1,0 +1,39 @@
+{
+  "name": "MCP Server Version Tester",
+  "organisation": "Code Ninety",
+  "account": "codeninety",
+  "repository": "Code-Ninety/mcp-server-version-tester",
+  "homepage": "https://codeninety.com/services/ai-implementation-partner",
+  "maintainer": "Code Ninety, AI implementation partner",
+  "licence": "MIT",
+  "short_text": "MCP server tester: which protocol versions your server speaks, which clients connect, what to change",
+  "about": "A command that asks an MCP server which versions of the Model Context Protocol it speaks (2026-07-28 and the four older ones), says which clients can connect to it, and lists what to change with a link into the official text for each point. It checks a web address, a command, or a whole list of servers, and gives text, a table or JSON. It calls no tool and is no conformance test: for that there is the official conformance suite. It works with Node.js, has no other dependencies and is under the MIT licence.",
+  "keywords": [
+    "MCP",
+    "MCP server",
+    "Model Context Protocol",
+    "MCP server tester",
+    "MCP tester",
+    "protocol version",
+    "2026-07-28",
+    "compatibility"
+  ],
+  "usage": "npx mcp-server-version-tester http://localhost:3000/mcp",
+  "needs": ["Node.js 22 or newer", "An MCP server: its address, or the command that starts it"],
+  "package": "",
+  "npm_package": "mcp-server-version-tester",
+  "image": "",
+  "sample_mode": "",
+  "smoke_tool": "",
+  "live_env": [],
+  "image_extras": [],
+  "sites": {
+    "pypi": false,
+    "npm": true,
+    "mcp_registry": false,
+    "dockerhub": false,
+    "anaconda": false,
+    "zenodo": true,
+    "codeberg": true
+  }
+}
