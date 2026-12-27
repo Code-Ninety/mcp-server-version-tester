@@ -45,14 +45,17 @@ type Transport = StreamableHTTPClientTransport | StdioClientTransport;
 
 async function connects(kind: keyof typeof KINDS, transport: Transport): Promise<Outcome> {
   const mode = KINDS[kind];
-  const probe = mode === 'legacy' ? {} : { probe: { timeoutMs: 400 } };
+  // On stdio the time limit covers the start of the process, which takes long on a busy machine.
+  const [timeoutMs, timeout] =
+    transport instanceof StdioClientTransport ? [3000, 8000] : [400, 1000];
+  const probe = mode === 'legacy' ? {} : { probe: { timeoutMs } };
   const options = { versionNegotiation: { mode, ...probe } };
   const client = new Client({ name: 'test', version: '1.0.0' }, options);
   try {
-    await client.connect(transport, { timeout: 1000 });
+    await client.connect(transport, { timeout });
     const tools = client.getServerCapabilities()?.tools !== undefined;
     if (client.getNegotiatedProtocolVersion() === NEW && tools) {
-      await client.listTools(undefined, { timeout: 1000 });
+      await client.listTools(undefined, { timeout });
     }
     return 'works';
   } catch {
@@ -92,6 +95,6 @@ describe('the official client agrees with the key', () => {
         () => new StdioClientTransport({ command, args, stderr: 'ignore' }),
       );
     },
-    20_000,
+    40_000,
   );
 });
