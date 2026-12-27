@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Code-Ninety/mcp-server-version-tester",
+  "title": "MCP Server Version Tester",
+  "description": "MCP server tester: which protocol versions a server speaks, which clients connect, what to change",
+  "websiteUrl": "https://codeninety.com/services/ai-implementation-partner",
+  "repository": {
+    "url": "https://github.com/Code-Ninety/mcp-server-version-tester",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "mcp-server-version-tester",
+      "version": "0.1.0",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

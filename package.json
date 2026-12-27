@@ -1,6 +1,7 @@
 {
   "name": "mcp-server-version-tester",
   "version": "0.1.0",
+  "mcpName": "io.github.Code-Ninety/mcp-server-version-tester",
   "description": "MCP server tester: which protocol versions your server speaks, which clients connect, what to change",
   "license": "MIT",
   "author": "Code Ninety <engineering@codeninety.com>",

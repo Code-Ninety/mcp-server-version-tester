@@ -24,13 +24,16 @@
   "npm_package": "mcp-server-version-tester",
   "image": "",
   "sample_mode": "",
-  "smoke_tool": "",
+  "smoke_tool": "check_mcp_server",
+  "smoke_arguments": {
+    "url": "http://127.0.0.1:9/mcp"
+  },
   "live_env": [],
   "image_extras": [],
   "sites": {
     "pypi": false,
     "npm": true,
-    "mcp_registry": false,
+    "mcp_registry": true,
     "dockerhub": false,
     "anaconda": false,
     "zenodo": true,
