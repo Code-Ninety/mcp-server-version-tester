@@ -2,6 +2,12 @@
 
 exports[`the whole table of findings 1`] = `
 {
+  "answer.both": [
+    "error",
+    "An answer holds both \`result\` and \`error\`.",
+    "Send one of the two. A right answer has no \`error\` at all, not even null.",
+    "basic/index#result-responses",
+  ],
   "answer.content-type": [
     "error",
     "An answer came with a \`Content-Type\` that clients do not read.",
@@ -19,6 +25,12 @@ exports[`the whole table of findings 1`] = `
     "An answer does not say \`"jsonrpc": "2.0"\`.",
     "Send \`"jsonrpc": "2.0"\` in every message.",
     "basic/index#result-responses",
+  ],
+  "answer.status": [
+    "error",
+    "A result came with HTTP status {what}, so clients do not read it.",
+    "Send results with HTTP status 200.",
+    "basic/transports/streamable-http#receiving-messages",
   ],
   "change.discover": [
     "advice",
@@ -154,8 +166,8 @@ exports[`the whole table of findings 1`] = `
   ],
   "initialize.protocolVersion": [
     "error",
-    "The result of \`initialize\` has no \`protocolVersion\`, or it is not a text.",
-    "Send \`protocolVersion\` as a text in every result of \`initialize\`.",
+    "The result of \`initialize\` has no \`protocolVersion\`, or it is not a version before 2026-07-28.",
+    "Send \`protocolVersion\` as a version before 2026-07-28 in every result of \`initialize\`.",
     "basic/versioning#backward-compatibility-with-initialization-based-versions",
   ],
   "initialize.serverInfo": [

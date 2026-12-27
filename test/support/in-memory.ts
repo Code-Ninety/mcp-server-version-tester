@@ -36,7 +36,7 @@ function arrived(reply: Reply, id: string): Answer {
   return {
     id,
     status,
-    contentType: type === 'none' ? '' : (TYPES[type]?.split(';')[0] ?? type),
+    contentType: type === 'none' || type === 'bare' ? '' : (TYPES[type]?.split(';')[0] ?? type),
     ...(message && { message }),
     ...(headers['mcp-session-id'] && { session: true }),
     ...(headers['location'] && { location: headers['location'] }),

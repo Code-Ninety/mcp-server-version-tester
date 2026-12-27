@@ -65,6 +65,17 @@ describe('one server', () => {
     const { code, out } = await command([url]);
     expect(code).toBe(2);
     expect(out).toContain('unreachable');
+    expect(out).toContain('HTTP status 404');
+  });
+  test('and why: nothing listens, a port that fetch refuses, a command that is not there', async () => {
+    const { url, close } = await playHttp({});
+    await close();
+    expect((await command([url])).out).toContain('ECONNREFUSED');
+    expect((await command(['http://127.0.0.1:6000/'])).out).toContain('bad port');
+    expect((await command(['--', 'no-such-command-here'])).out).toContain('ENOENT');
+    expect((await command(['--', process.execPath, '-e', 'process.exit(3)'])).out).toContain(
+      'exit code 3',
+    );
   });
   test('that asks for a login: 2, and how to give one', async () => {
     const { url } = await play({ post: { status: 401, type: 'none' } });
@@ -138,11 +149,20 @@ describe('wrong use: 2, on standard error', () => {
     [['--header', 'no colon', 'http://127.0.0.1:1/']],
     [['--header', 'A: b', '--', 'node']],
     [['--run-commands', 'http://127.0.0.1:1/']],
+    [['--header', 'A: b', '--header', 'a: c', 'http://127.0.0.1:1/']],
   ])('%j', async (args) => {
     const { code, out, err } = await command(args, { a: 'http://127.0.0.1:1/' });
     expect([code, out]).toEqual([2, '']);
     expect(err).not.toBe('');
   });
+});
+
+test('a header that is written wrong is not repeated: it may hold a key', async () => {
+  for (const header of ['Authorization Basic top-secret:x', 'top-secret']) {
+    const { code, err } = await command(['http://127.0.0.1:1/', '--header', header]);
+    expect(code).toBe(2);
+    expect(err).not.toContain('top-secret');
+  }
 });
 
 test('version, help, and the MCP server', async () => {

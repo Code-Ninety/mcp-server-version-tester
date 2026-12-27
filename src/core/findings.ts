@@ -106,6 +106,18 @@ export const FINDINGS = {
     'Send `"jsonrpc": "2.0"` in every message.',
     RESPONSES,
   ],
+  'answer.both': [
+    'error',
+    'An answer holds both `result` and `error`.',
+    'Send one of the two. A right answer has no `error` at all, not even null.',
+    RESPONSES,
+  ],
+  'answer.status': [
+    'error',
+    'A result came with HTTP status {what}, so clients do not read it.',
+    'Send results with HTTP status 200.',
+    'basic/transports/streamable-http#receiving-messages',
+  ],
   'answer.content-type': [
     'error',
     'An answer came with a `Content-Type` that clients do not read.',
@@ -124,7 +136,12 @@ export const FINDINGS = {
     'Name your versions in the error, so that older clients can tell their users why.',
     OLDER_CLIENTS,
   ],
-  'initialize.protocolVersion': field('initialize', 'protocolVersion', 'a text', OLDER_CLIENTS),
+  'initialize.protocolVersion': field(
+    'initialize',
+    'protocolVersion',
+    'a version before 2026-07-28',
+    OLDER_CLIENTS,
+  ),
   'initialize.capabilities': field('initialize', 'capabilities', 'an object', OLDER_CLIENTS),
   'initialize.serverInfo': field(
     'initialize',

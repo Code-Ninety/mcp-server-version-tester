@@ -38,7 +38,9 @@ export function spoken(answers: Answers): Spoken {
   const first = [...new Set(named)].slice(0, MOST);
   const refused = first.filter(
     (version) =>
-      !isFrom(version, CURRENT) && version in answers.initialize && !given.includes(version),
+      !isFrom(version, CURRENT) &&
+      Object.hasOwn(answers.initialize, version) &&
+      !given.includes(version),
   );
   const kept = first.filter((version) => !refused.includes(version));
   const versions = [...new Set([...kept, ...given])].sort().reverse();

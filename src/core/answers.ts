@@ -2,10 +2,12 @@
 import type { FindingId, Seen } from './findings.ts';
 import { errorOf, isFields, resultOf } from './read.ts';
 import { isFrom } from './text.ts';
-import { type Answer, type Answers, CURRENT, type Fields } from './types.ts';
+import { type Answer, type Answers, CURRENT, type Fields, OLDER } from './types.ts';
 
 const INFO = 'io.modelcontextprotocol/serverInfo';
 const CONTENT_TYPES = ['application/json', 'text/event-stream'];
+/** What `initialize` may give. The official clients still take the last one, older than ours. */
+const OPENING: readonly unknown[] = [...OLDER, '2024-10-07'];
 const DRAFT_CODES = [-32004, -32001];
 
 type Test = (value: unknown) => boolean;
@@ -32,7 +34,7 @@ const TOOLS: [string, Test][] = [
   ['cacheScope', scope],
 ];
 const OPENED: [string, Test][] = [
-  ['protocolVersion', text],
+  ['protocolVersion', (value) => OPENING.includes(value)],
   ['capabilities', isFields],
   ['serverInfo', isInfo],
 ];
@@ -42,6 +44,13 @@ function missing(prefix: string, result: Fields, fields: [string, Test][]): Seen
     .filter(([name, test]) => !test(result[name]))
     .map(([name]) => ({ id: `${prefix}.${name}` as FindingId }));
 }
+
+/** False for a `Content-Type` that clients do not read. stdio has none. */
+export const isReadable = ({ contentType }: Answer) =>
+  contentType === undefined || CONTENT_TYPES.includes(contentType);
+
+/** Clients read a result only from a success, and 202 means that there is nothing to read. */
+const arrives = (status: number) => status >= 200 && status < 300 && status !== 202;
 
 /** The envelope of one answer. Only a result, or the error -32022, is looked at. */
 export function envelope(answer: Answer | undefined): Seen[] {
@@ -53,9 +62,11 @@ export function envelope(answer: Answer | undefined): Seen[] {
   const idMayLack = !isResult && message['id'] === undefined;
   if (message['id'] !== answer.id && !idMayLack) seen.push({ id: 'answer.id' });
   if (message['jsonrpc'] !== '2.0') seen.push({ id: 'answer.jsonrpc' });
-  // stdio has no Content-Type.
-  const type = answer.contentType ?? 'application/json';
-  if (!CONTENT_TYPES.includes(type)) seen.push({ id: 'answer.content-type' });
+  if (isResult && 'error' in message) seen.push({ id: 'answer.both' });
+  if (isResult && !arrives(answer.status ?? 200)) {
+    seen.push({ id: 'answer.status', what: String(answer.status) });
+  }
+  if (!isReadable(answer)) seen.push({ id: 'answer.content-type' });
   return seen;
 }
 

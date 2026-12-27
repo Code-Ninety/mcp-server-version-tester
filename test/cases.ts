@@ -213,6 +213,37 @@ export const HTTP_CASES: Case<HttpPlay>[] = [
     broken,
   ),
   wrong(
+    'answer without a Content-Type',
+    { discover: { ...result(discovered()), type: 'bare' } },
+    ['answer.content-type'],
+    broken,
+  ),
+  ...[202, 400, 500].map((status) =>
+    wrong(
+      `discover: a result with HTTP status ${status}`,
+      { discover: { ...result(discovered()), status } },
+      ['answer.status'],
+      broken,
+    ),
+  ),
+  wrong(
+    'a result with HTTP status 201',
+    { discover: { ...result(discovered()), status: 201 } },
+    [],
+  ),
+  wrong(
+    'a result with an error beside it',
+    { discover: { body: { jsonrpc: '2.0', id: '$id', result: discovered(), error: null } } },
+    ['answer.both'],
+    broken,
+  ),
+  wrong(
+    'names versions that are words of JavaScript',
+    { discover: result(discovered({ supportedVersions: [NEW, 'constructor'] })) },
+    [],
+    { versions: ['constructor', NEW] },
+  ),
+  wrong(
     'a session where there are none',
     { discover: { ...result(discovered()), headers: { 'mcp-session-id': 'a' } } },
     ['session-id'],
@@ -274,6 +305,13 @@ export const HTTP_CASES: Case<HttpPlay>[] = [
     isModern,
   ),
 
+  wrong(
+    'tools/list: a result with HTTP status 500',
+    { toolsList: { ...result(listed()), status: 500 } },
+    ['answer.status'],
+    broken,
+  ),
+
   // initialize
   wrong('refuses initialize without a word', { initialize: empty(404) }, ['initialize-refusal']),
   wrong(
@@ -306,6 +344,23 @@ export const HTTP_CASES: Case<HttpPlay>[] = [
       plus(isLegacy, [id], { ...broken, versions: ['2025-11-25'] }),
     ),
   ),
+  ...[[NEW, []] as const, ['1.0', ['1.0']] as const].map(([protocolVersion, versions]) =>
+    http(
+      `initialize: gives version ${protocolVersion}`,
+      { legacy: LEGACY, replies: { initialize: result(opened({ protocolVersion })) } },
+      plus(isLegacy, ['initialize.protocolVersion'], { ...broken, versions: [...versions] }),
+    ),
+  ),
+  http(
+    'initialize: gives the version before the first of ours, which clients still take',
+    { legacy: LEGACY, replies: { initialize: result(opened({ protocolVersion: '2024-10-07' })) } },
+    { ...isLegacy, versions: ['2024-10-07'] },
+  ),
+  http(
+    'initialize: a result with HTTP status 400',
+    { legacy: LEGACY, replies: { initialize: { ...result(opened()), status: 400 } } },
+    plus(isLegacy, ['answer.status'], { ...broken, versions: ['2025-11-25'] }),
+  ),
   http(
     'an older server with everything that changed',
     {
@@ -323,6 +378,16 @@ export const HTTP_CASES: Case<HttpPlay>[] = [
   older('discover: login', empty(401), ['fallback'], noFallback),
   older('discover: a web page', page, ['fallback'], noFallback),
   older('discover: nothing in it', empty(202), ['fallback'], noFallback),
+  older(
+    'discover: refused as plain text with status 200',
+    { ...error(200, -32601, 'No'), type: 'text' },
+    ['fallback'],
+    noFallback,
+  ),
+  older('discover: refused as plain text with status 400', {
+    ...error(400, -32601, 'No'),
+    type: 'text',
+  }),
   older('discover: silence', { silent: true }, ['fallback'], noFallback),
   older('discover: connection cut', { drop: true }, ['fallback'], noFallback),
   older('discover: moved', { ...empty(302), headers: { location: '/x' } }, ['fallback'], {

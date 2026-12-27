@@ -33,6 +33,15 @@ function without(answers: Answers): Report['state'] {
   return unreachable ? 'unreachable' : 'unreadable';
 }
 
+/** Why it was not checked, told by the answer to `initialize`, which every server knows. */
+function reasonOf({ discover, initialize }: Answers): string {
+  const { failure, detail, status } = initialize['2025-11-25'] ?? discover;
+  if (failure === 'timeout') return 'no answer within the time limit';
+  if (failure === 'too-large') return 'it sent more than is read';
+  if (failure === 'closed') return `no connection, or cut${detail ? `: ${detail}` : ''}`;
+  return status === undefined ? 'no MCP message' : `HTTP status ${status}`;
+}
+
 /** The name the server gives itself. */
 function serverOf(answers: Answers): Report['server'] {
   const meta = resultOf(answers.discover)?.['_meta'];
@@ -86,6 +95,7 @@ export function judge(target: { target: string; name?: string }, answers: Answer
     ...(target.name !== undefined && { name: target.name }),
     transport: answers.transport,
     state: checked ? 'checked' : without(answers),
+    ...(!checked && { reason: reasonOf(answers) }),
     versions: checked ? said.versions : [],
     ...(server && { server }),
     findings,

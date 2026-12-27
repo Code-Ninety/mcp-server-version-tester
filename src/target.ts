@@ -45,7 +45,10 @@ function refuseCommand({ command, args = [], env = {} }: CommandTarget): void {
 }
 
 function refuseHeader(name: string, value: string): void {
-  if (!HEADER_NAME.test(name)) throw new TypeError(`${JSON.stringify(name)} is no header name.`);
+  if (!HEADER_NAME.test(name)) {
+    // Not repeated: a header that is written wrong may hold a key in this place.
+    throw new TypeError('The name of a header holds a character that is not allowed.');
+  }
   if (OWN_HEADERS.includes(name.toLowerCase())) {
     throw new TypeError(`The header ${name} is set by this tool and cannot be replaced.`);
   }

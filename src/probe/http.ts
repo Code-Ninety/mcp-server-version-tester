@@ -41,7 +41,8 @@ export async function askHttp(
   const server: Server = {
     url: target.url,
     headers: target.headers ?? {},
-    timeoutMs: options.timeoutMs ?? 10_000,
+    // `AbortSignal.timeout` takes whole numbers only.
+    timeoutMs: Math.ceil(options.timeoutMs ?? 10_000),
     sessions: [],
   };
   const [discover, initialize] = await Promise.all([
@@ -94,16 +95,23 @@ async function ask(server: Server, question: Question): Promise<Answer> {
     readHead(server, question, response, answer);
     await readMessage(response, answer);
   } catch (error) {
-    answer.failure = (error as Error).name === 'TimeoutError' ? 'timeout' : 'closed';
+    if ((error as Error).name === 'TimeoutError') answer.failure = 'timeout';
+    else Object.assign(answer, { failure: 'closed', ...detailOf(error as Error) });
   }
   return answer;
+}
+
+/** Why `fetch` failed: a code of the system, or the words of `fetch` for a port it refuses. */
+function detailOf({ cause }: Error): Pick<Answer, 'detail'> {
+  const { code, message } = (cause ?? {}) as { code?: string; message?: string };
+  const detail = code ?? (message === 'bad port' ? 'fetch refuses this port (bad port)' : '');
+  return detail === '' ? {} : { detail };
 }
 
 /** Takes down what the status line and the headers say. */
 function readHead(server: Server, question: Question, response: Response, answer: Answer): void {
   answer.status = response.status;
-  const type = response.headers.get('content-type');
-  if (type !== null) answer.contentType = mediaType(type);
+  answer.contentType = mediaType(response.headers.get('content-type') ?? '');
   const session = response.headers.get('mcp-session-id');
   if (session !== null) {
     answer.session = true;

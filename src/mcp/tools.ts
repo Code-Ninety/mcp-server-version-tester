@@ -16,6 +16,7 @@ const REPORT = object(
     name: text,
     transport: { type: 'string', enum: ['http', 'http+sse', 'stdio'] },
     state: { type: 'string', enum: ['checked', 'locked', 'unreachable', 'unreadable'] },
+    reason: text,
     era: { type: 'string', enum: ['modern', 'dual', 'legacy'] },
     versions: { type: 'array', items: text },
     server: object({ name: text, version: text }),

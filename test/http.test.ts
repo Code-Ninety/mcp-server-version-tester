@@ -69,6 +69,11 @@ describe('what is asked', () => {
   });
 });
 
+test('a time limit with a fraction', async () => {
+  const { report } = await check({ modern: [NEW] }, { timeoutMs: 1500.5 });
+  expect(report.state).toBe('checked');
+});
+
 describe('headers', () => {
   test('go along with every request, and into no report', async () => {
     const server = await play({ modern: [NEW], legacy: ['2025-11-25'], session: true });

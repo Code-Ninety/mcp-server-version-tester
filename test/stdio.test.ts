@@ -1,7 +1,9 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test, vi } from 'vitest';
 import { checkServer } from '../src/check.ts';
 import type { CheckOptions } from '../src/core/types.ts';
 import { STDIO_CASES } from './cases.ts';
@@ -80,6 +82,42 @@ describe('processes', () => {
   }, 20_000);
 });
 
+test.each(['SIGINT', 'SIGTERM'] as const)(
+  'a server ends when our command is stopped with %s',
+  async (signal) => {
+    const log = join(folder, `${signal}.log`);
+    const silent = { discover: { silent: true } };
+    const play = stdioCommand({ stubborn: true, log, replies: silent });
+    const child = spawn(process.execPath, ['src/bin.ts', '--', ...play], { stdio: 'ignore' });
+    const text = () => (existsSync(log) ? readFileSync(log, 'utf8') : '');
+    await expect.poll(text, { timeout: 5000 }).toContain('server/discover');
+    child.kill(signal);
+    await once(child, 'exit');
+    const pid = Number(text().split('\n')[0]?.slice(6));
+    await expect.poll(() => alive(pid)).toBe(false);
+  },
+  20_000,
+);
+
+test('a process that may not be ended does not hold us up', async () => {
+  const log = join(folder, 'other-user.log');
+  const kill = process.kill.bind(process);
+  const refused = vi.spyOn(process, 'kill').mockImplementation(() => {
+    throw new Error('EPERM');
+  });
+  const start = performance.now();
+  const [command = '', ...args] = stdioCommand({ stubborn: true, log, modern: [NEW] });
+  try {
+    await checkServer({ command, args }, { timeoutMs: 1000, quick: true });
+    expect(performance.now() - start).toBeLessThan(10_000);
+  } finally {
+    refused.mockRestore();
+    for (const line of readFileSync(log, 'utf8').split('\n')) {
+      if (line.startsWith('start ')) kill(Number(line.slice(6)), 'SIGKILL');
+    }
+  }
+}, 40_000);
+
 describe('the command', () => {
   test('is shown without its arguments, which may hold keys', async () => {
     const report = await node('', { args: ['--key=top-secret', 'top-secret'] });
@@ -109,6 +147,10 @@ describe('hostile servers', () => {
     ['one endless line', "const w = () => process.stdout.write('x'.repeat(65536), w); w();"],
     ['endless lines', "const w = () => process.stdout.write('x\\n'.repeat(30000), w); w();"],
     ['endless errors', "const w = () => process.stderr.write('x'.repeat(65536), w); w();"],
+    [
+      'broken messages',
+      "process.stdout.write('{\\n'.repeat(499000)); setTimeout(() => {}, 15000);",
+    ],
     ['closes its input', 'process.stdin.destroy(); setTimeout(() => {}, 15000);'],
   ])(
     '%s',
@@ -117,7 +159,7 @@ describe('hostile servers', () => {
       const report = await node(script);
       expect(report.versions).toEqual([]);
       expect(['unreachable', 'unreadable']).toContain(report.state);
-      expect(performance.now() - start).toBeLessThan(12_000);
+      expect(performance.now() - start).toBeLessThan(6000);
     },
     20_000,
   );

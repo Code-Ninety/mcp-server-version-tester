@@ -83,7 +83,7 @@ function send(response: ServerResponse, reply: Reply): void {
   const contentType = TYPES[type] ?? type;
   response.writeHead(
     status,
-    type === 'none' ? headers : { 'content-type': contentType, ...headers },
+    type === 'none' || type === 'bare' ? headers : { 'content-type': contentType, ...headers },
   );
   const text = typeof body === 'string' ? body : JSON.stringify(body);
   if (type === 'sse') {

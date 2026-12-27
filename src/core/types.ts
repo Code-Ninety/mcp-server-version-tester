@@ -26,9 +26,11 @@ export interface Answer {
   message?: Fields;
   /** Why there is no complete answer. `closed`: connection cut, refused, or the process ended. */
   failure?: 'timeout' | 'closed' | 'too-large';
+  /** What this computer says about `closed`, such as `ECONNREFUSED`. Never a text of the server. */
+  detail?: string;
   /** HTTP only. */
   status?: number;
-  /** HTTP only: the media type in lower case, without its parameters. */
+  /** HTTP only: the media type in lower case, without its parameters. Empty without the header. */
   contentType?: string;
   /** HTTP only: the answer carried an Mcp-Session-Id. */
   session?: boolean;
@@ -82,6 +84,8 @@ export interface Report {
    * 404, 410 or 5xx. `unreadable`: it answered, but not with MCP.
    */
   state: 'checked' | 'locked' | 'unreachable' | 'unreadable';
+  /** Why it was not checked, such as `HTTP status 404`. Absent when `checked`. */
+  reason?: string;
   /** `dual`: both 2026-07-28 or later and older versions. Absent unless `checked`. */
   era?: 'modern' | 'dual' | 'legacy';
   /** Every version the server speaks, newest first. */

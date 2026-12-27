@@ -124,6 +124,9 @@ function headersOf(written: string[]): Record<string, string> {
     if (colon < 0) throw new Error('A header is written as "Name: value".');
     return [header.slice(0, colon), header.slice(colon + 1).trim()];
   });
+  if (new Set(pairs.map(([name]) => name?.toLowerCase())).size < pairs.length) {
+    throw new Error('A header is given twice.');
+  }
   return Object.fromEntries(pairs);
 }
 
