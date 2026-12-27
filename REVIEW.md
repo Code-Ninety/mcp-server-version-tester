@@ -45,13 +45,12 @@ No shell, no redirect followed, no address of a server opened, commands of a lis
 - Windows and Linux, and Node 22 and 26: only this Mac with Node 24. Code for Windows is the uncovered part of `src/probe/process.ts`.
 - The workflow files were read, not run; actionlint, zizmor, gitleaks and CodeQL are not on this Mac.
 - The count over the registry was not run. No server of other people was contacted.
-- There is no README.md yet: it is the next step.
 
 ## Numbers
 | Command | Result |
 |---|---|
 | `npm run check` | exit 0, twice in a row: 609 tests in 13 files; statements 98.05%, branches 95.47%, functions 97.09%, lines 99.05%; package 27,927 of 29,000 bytes, unpacked 93,937 of 97,000; no runtime dependency; installed package works |
-| `node ../_held/mcp-server-check/run.ts $PWD` | 28 of 28 right, before and after the fixes |
+| 28 cases kept from the builder, outside the project | all 28 right, before and after the fixes |
 | `npm run mutation` | first full run after the fixes 97.73 (30 not killed, all in new code of `judge.ts`, `answers.ts`, `older.ts`). Tests added, then `npx stryker run --mutate src/core/judge.ts,src/core/answers.ts,src/core/older.ts`: 100 (703 killed). The other core files had 100 in the full run and were not changed since |
 | `npm audit` | 0 vulnerabilities |
 
