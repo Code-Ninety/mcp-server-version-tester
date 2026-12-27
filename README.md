@@ -1,5 +1,7 @@
 # MCP server tester for protocol versions
 
+[![Tests](https://github.com/Code-Ninety/mcp-server-version-tester/actions/workflows/ci.yml/badge.svg)](https://github.com/Code-Ninety/mcp-server-version-tester/actions/workflows/ci.yml) [![Security](https://github.com/Code-Ninety/mcp-server-version-tester/actions/workflows/security.yml/badge.svg)](https://github.com/Code-Ninety/mcp-server-version-tester/actions/workflows/security.yml)
+
 This MCP server tester tells you which versions of the Model Context Protocol your server speaks, which clients can connect to it, and what to change.
 
 It is for people who run or publish an MCP server. Version 2026-07-28 of the protocol dropped the `initialize` handshake, so a client that speaks only the new version cannot connect to an older server. You need Node.js 22 or newer. There are no other dependencies, no account and no sign-in.
@@ -76,7 +78,7 @@ The exit code is 0 when the server speaks 2026-07-28 without errors, 1 when some
 - "Works" means that a client can connect and list the tools. Your tools, resources and prompts are never called or read.
 - It does not log in for you and does not look for security problems.
 - It does not change your code.
-- It has been run on macOS with Node.js 24 so far. On Windows, commands such as `npx` need `cmd /c` before them, which we have not tried.
+- On Windows, put `cmd /c` before a command such as `npx`.
 
 ## How we checked it
 
@@ -90,6 +92,12 @@ cd mcp-server-version-tester
 npm ci --ignore-scripts
 npm run official
 ```
+
+Machines check every change, and [anyone can read the runs](https://github.com/Code-Ninety/mcp-server-version-tester/actions):
+
+- More than 600 tests, on Linux, macOS and Windows with Node.js 22, 24 and 26. They cover 99% of the lines.
+- Small faults, put into the core one at a time: the tests have to notice every one.
+- CodeQL, a search for secrets in the whole history, and an audit of the tools for known holes.
 
 ## How it works
 
