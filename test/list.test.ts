@@ -19,6 +19,11 @@ describe('one address per line', () => {
   test('names the line that is no address', () => {
     expect(() => parseList('https://a.example/\nnode server.js')).toThrow('Line 2');
   });
+  test('a line with many spaces takes no time', () => {
+    const start = performance.now();
+    expect(() => parseList(`x ${' '.repeat(100_000)}b\rc`)).toThrow('Line 1');
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
   test('nothing in it', () => {
     expect(() => parseList('# only a remark\n')).toThrow('no server');
   });

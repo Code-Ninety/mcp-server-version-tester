@@ -78,6 +78,17 @@ test('list, check, go on where it stopped, count', async () => {
   }
 }, 20_000);
 
+test('a name of the registry cannot add a line to the list', async () => {
+  const name = 'a\nhttp://127.0.0.1:1/ b';
+  const registry = await playRegistry([[entry(name, ['http://127.0.0.1:2/'])]]);
+  try {
+    await script('list', registry.url, list);
+    expect(readFileSync(list, 'utf8').trimEnd().split('\n')).toHaveLength(1);
+  } finally {
+    registry.server.close();
+  }
+});
+
 test('without an address nothing is asked', async () => {
   await expect(script('list')).rejects.toMatchObject({ code: 2 });
   await expect(script()).rejects.toMatchObject({ code: 2 });
