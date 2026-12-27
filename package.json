@@ -1,13 +1,14 @@
 {
   "name": "mcp-server-version-tester",
   "version": "0.1.0",
-  "description": "Tells which versions of the Model Context Protocol your MCP server speaks, what breaks with new clients and what to change.",
+  "description": "MCP server tester: which protocol versions your server speaks, which clients connect, what to change",
   "license": "MIT",
   "author": "Code Ninety <engineering@codeninety.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Code-Ninety/mcp-server-version-tester.git"
   },
+  "homepage": "https://codeninety.com/services/ai-implementation-partner",
   "bugs": "https://github.com/Code-Ninety/mcp-server-version-tester/issues",
   "type": "module",
   "sideEffects": false,
@@ -35,6 +36,7 @@
     "lint": "biome check --error-on-warnings .",
     "types": "tsc -p tsconfig.json && tsc -p tsconfig.core.json",
     "test": "vitest run",
+    "official": "vitest run test/official.test.ts test/http.test.ts test/stdio.test.ts test/core",
     "coverage": "vitest run --coverage",
     "mutation": "stryker run",
     "size": "node scripts/size.ts",
