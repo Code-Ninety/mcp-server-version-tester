@@ -223,6 +223,7 @@ describe('falling back', () => {
     [bare(199), []],
     [bare(200), fallback('an answer without JSON-RPC')],
     [ok({}), []],
+    [bare(400, { failure: 'closed' }), fallback('a cut connection')],
     [{ id: 'a' }, []],
     [{ id: 'a', failure: 'timeout' as const }, fallback('silence')],
     [{ id: 'a', failure: 'closed' as const }, fallback('a cut connection')],
@@ -314,10 +315,26 @@ describe('readers of messages', () => {
     const reader = eventReader('a');
     reader.push('data: {"id":"a",\r');
     reader.push('');
-    expect(reader.push('\ndata: "result":1}\r\n\r\n')).toEqual(ours);
+    expect(reader.push('\ndata: "result":1}')).toBeUndefined();
+    expect(reader.push('\r\n\r\n')).toEqual(ours);
   });
   test('data lines are joined by a line end', () => {
     const reader = eventReader('a');
     expect(reader.push('data: {"id":"a","result":"x\ndata: y"}\n\n')).toBeUndefined();
+  });
+});
+
+describe('line ends between pieces', () => {
+  const ours = { id: 'a', result: 1 };
+  test('after a return, a piece that does not begin with a new line keeps its first letter', () => {
+    const reader = eventReader('a');
+    reader.push('data: {"id":"a",\r');
+    expect(reader.push('data: "result":1}\n\n')).toEqual(ours);
+  });
+  test('without a return before it, a new line is not left out', () => {
+    const reader = eventReader('a');
+    reader.push('data: {"id":"a","result":1}');
+    reader.push('\n');
+    expect(reader.push('\n')).toEqual(ours);
   });
 });

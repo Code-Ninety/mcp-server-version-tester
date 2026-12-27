@@ -149,7 +149,7 @@ function namesOne(error: unknown, versions: string[]): boolean {
 /** For a server that speaks 2026-07-28 or later only: how it refuses an older client. */
 function refusal(answers: Answers, versions: string[]): Seen[] {
   const answer = answers.initialize['2025-11-25'];
-  if (answer === undefined || resultOf(answer) !== undefined) return [];
+  if (answer === undefined) return [];
   if (answer.status === 401 || answer.status === 403) return [];
   const later = versions.filter((version) => isFrom(version, CURRENT));
   return namesOne(answer.message?.['error'], later) ? [] : [{ id: 'initialize-refusal' }];
