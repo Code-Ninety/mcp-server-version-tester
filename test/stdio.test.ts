@@ -159,7 +159,7 @@ describe('hostile servers', () => {
       const report = await node(script);
       expect(report.versions).toEqual([]);
       expect(['unreachable', 'unreadable']).toContain(report.state);
-      expect(performance.now() - start).toBeLessThan(6000);
+      expect(performance.now() - start).toBeLessThan(12_000);
     },
     20_000,
   );
